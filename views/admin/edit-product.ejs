@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - Dashboard Oodanas</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <style>
+        .navbar-brand {
+            font-weight: bold;
+            color: #2c3e50 !important;
+        }
+        .card {
+            border: none;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+        }
+        .btn-primary {
+            background-color: #3498db;
+            border-color: #3498db;
+        }
+        .btn-primary:hover {
+            background-color: #2980b9;
+            border-color: #2980b9;
+        }
+        .price {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #27ae60;
+        }
+        .form-control {
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+        .form-control:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+        }
+        textarea.form-control {
+            resize: vertical;
+            min-height: 80px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-chart-line me-2"></i>
+                Dashboard Oodanas
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">
+                            <i class="fas fa-home me-1"></i>
+                            Beranda
+                        </a>
+                    </li>
+                </ul>
+                
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin/dashboard">
+                            <i class="fas fa-cog me-1"></i>
+                            Admin Panel
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin/logout">
+                            <i class="fas fa-sign-out-alt me-1"></i>
+                            Logout
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    <% if (success_msg && success_msg.length > 0) { %>
+        <div class="container mt-3">
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i>
+                <%= success_msg %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        </div>
+    <% } %>
+    
+    <% if (error_msg && error_msg.length > 0) { %>
+        <div class="container mt-3">
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fas fa-exclamation-circle me-2"></i>
+                <%= error_msg %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        </div>
+    <% } %>
+
+    <!-- Main Content -->
+    <main class="container my-4">
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <h1 class="h3 mb-0">
+                    <i class="fas fa-edit me-2"></i>
+                    Edit Produk
+                </h1>
+                <p class="text-muted">Update informasi produk yang dipilih</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <a href="/admin/dashboard" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>
+                    Kembali
+                </a>
+            </div>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-edit me-2"></i>
+                            Form Edit Produk
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form action="/admin/edit/<%= product.id %>" method="POST">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="paket" class="form-label">
+                                        <i class="fas fa-box me-2"></i>
+                                        Paket <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" class="form-control" id="paket" name="paket" 
+                                           value="<%= product.paket %>"
+                                           placeholder="Contoh: Paket Basic, Paket Premium" required>
+                                    <div class="form-text">Nama paket produk</div>
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label for="area_1" class="form-label">
+                                        <i class="fas fa-box me-2"></i>
+                                        Area 1 <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" class="form-control" id="area_1" name="area_1" 
+                                           value="<%= product.area_1 || '' %>"
+                                           placeholder="Contoh: 10 GB - 20 GB" required>
+                                    <div class="form-text">Kuota untuk Area 1</div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-3 mb-3">
+                                    <label for="area_2" class="form-label">
+                                        <i class="fas fa-box me-2"></i>
+                                        Area 2
+                                    </label>
+                                    <input type="text" class="form-control" id="area_2" name="area_2" 
+                                           value="<%= product.area_2 || '' %>"
+                                           placeholder="Contoh: 30 GB">
+                                    <div class="form-text">Kuota untuk Area 2</div>
+                                </div>
+                                
+                                <div class="col-md-3 mb-3">
+                                    <label for="area_3" class="form-label">
+                                        <i class="fas fa-box me-2"></i>
+                                        Area 3
+                                    </label>
+                                    <input type="text" class="form-control" id="area_3" name="area_3" 
+                                           value="<%= product.area_3 || '' %>"
+                                           placeholder="Contoh: 50 GB - 60 GB">
+                                    <div class="form-text">Kuota untuk Area 3</div>
+                                </div>
+                                
+                                <div class="col-md-3 mb-3">
+                                    <label for="area_4" class="form-label">
+                                        <i class="fas fa-box me-2"></i>
+                                        Area 4
+                                    </label>
+                                    <input type="text" class="form-control" id="area_4" name="area_4" 
+                                           value="<%= product.area_4 || '' %>"
+                                           placeholder="Contoh: 90 GB">
+                                    <div class="form-text">Kuota untuk Area 4</div>
+                                </div>
+                                
+                                <div class="col-md-3 mb-3">
+                                    <label for="stok" class="form-label">
+                                        <i class="fas fa-warehouse me-2"></i>
+                                        Stok <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="number" class="form-control" id="stok" name="stok" 
+                                           value="<%= product.stok %>"
+                                           placeholder="0" min="0" required>
+                                    <div class="form-text">Jumlah stok yang tersedia</div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="harga" class="form-label">
+                                        <i class="fas fa-tag me-2"></i>
+                                        Harga <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">Rp</span>
+                                        <input type="number" class="form-control" id="harga" name="harga" 
+                                               value="<%= product.harga %>"
+                                               placeholder="0" min="0" step="1000" required>
+                                    </div>
+                                    <div class="form-text">Harga dalam Rupiah</div>
+                                </div>
+                            </div>
+                            
+                            <hr class="my-4">
+                            
+                            <div class="d-flex justify-content-between">
+                                <a href="/admin/dashboard" class="btn btn-outline-secondary">
+                                    <i class="fas fa-times me-1"></i>
+                                    Batal
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-1"></i>
+                                    Update Produk
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Current Product Info -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h6 class="mb-0">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Informasi Produk Saat Ini
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-2">
+                                    <strong>ID Produk:</strong> 
+                                    <span class="badge bg-secondary"><%= product.id %></span>
+                                </div>
+                                <div class="mb-2">
+                                    <strong>Paket:</strong> 
+                                    <span class="text-primary"><%= product.paket %></span>
+                                </div>
+                                <div class="mb-2">
+                                    <strong>Area 1:</strong> 
+                                    <span class="text-success"><%= product.area_1 || '-' %></span>
+                                </div>
+                                <div class="mb-2">
+                                    <strong>Area 2:</strong> 
+                                    <span class="text-info"><%= product.area_2 || '-' %></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-2">
+                                    <strong>Area 3:</strong> 
+                                    <span class="text-warning"><%= product.area_3 || '-' %></span>
+                                </div>
+                                <div class="mb-2">
+                                    <strong>Area 4:</strong> 
+                                    <span class="text-secondary"><%= product.area_4 || '-' %></span>
+                                </div>
+                                <div class="mb-2">
+                                    <strong>Stok:</strong> 
+                                    <% if (product.stok > 0) { %>
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check me-1"></i>
+                                            <%= product.stok %> tersedia
+                                        </span>
+                                    <% } else { %>
+                                        <span class="badge bg-danger">
+                                            <i class="fas fa-times me-1"></i>
+                                            Habis
+                                        </span>
+                                    <% } %>
+                                </div>
+                                <div class="mb-2">
+                                    <strong>Harga:</strong> 
+                                    <span class="price">Rp <%= (product.harga).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") %></span>
+                                </div>
+                                <div class="mb-2">
+                                    <strong>Dibuat:</strong> 
+                                    <small class="text-muted">
+                                        <%= new Date(product.created_at).toLocaleString('id-ID') %>
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Preview Card -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h6 class="mb-0">
+                            <i class="fas fa-eye me-2"></i>
+                            Preview Setelah Update
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-2">
+                                    <strong>Paket:</strong> 
+                                    <span id="preview-paket" class="text-muted"><%= product.paket %></span>
+                                </div>
+                                <div class="mb-2">
+                                    <strong>Area 1:</strong> 
+                                    <span id="preview-area-1" class="text-muted"><%= product.area_1 || '-' %></span>
+                                </div>
+                                <div class="mb-2">
+                                    <strong>Area 2:</strong> 
+                                    <span id="preview-area-2" class="text-muted"><%= product.area_2 || '-' %></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-2">
+                                    <strong>Area 3:</strong> 
+                                    <span id="preview-area-3" class="text-muted"><%= product.area_3 || '-' %></span>
+                                </div>
+                                <div class="mb-2">
+                                    <strong>Area 4:</strong> 
+                                    <span id="preview-area-4" class="text-muted"><%= product.area_4 || '-' %></span>
+                                </div>
+                                <div class="mb-2">
+                                    <strong>Stok:</strong> 
+                                    <span id="preview-stok" class="text-muted">
+                                        <% if (product.stok > 0) { %>
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-check me-1"></i>
+                                                <%= product.stok %> tersedia
+                                            </span>
+                                        <% } else { %>
+                                            <span class="badge bg-danger">
+                                                <i class="fas fa-times me-1"></i>
+                                                Habis
+                                            </span>
+                                        <% } %>
+                                    </span>
+                                </div>
+                                <div class="mb-2">
+                                    <strong>Harga:</strong> 
+                                    <span id="preview-harga" class="text-muted">
+                                        <span class="price">Rp <%= (product.harga).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") %></span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-light py-4 mt-5">
+        <div class="container text-center">
+            <p class="text-muted mb-0">
+                &copy; 2024 Dashboard Oodanas. Dibuat dengan ❤️ menggunakan Express.js
+            </p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Helper Functions -->
+    <script src="/js/format-helper.js"></script>
+
+    <script>
+    // Live preview functionality
+    document.getElementById('paket').addEventListener('input', function() {
+        document.getElementById('preview-paket').textContent = this.value || '-';
+    });
+
+    document.getElementById('area_1').addEventListener('input', function() {
+        document.getElementById('preview-area-1').textContent = this.value || '-';
+    });
+
+    document.getElementById('area_2').addEventListener('input', function() {
+        document.getElementById('preview-area-2').textContent = this.value || '-';
+    });
+
+    document.getElementById('area_3').addEventListener('input', function() {
+        document.getElementById('preview-area-3').textContent = this.value || '-';
+    });
+
+    document.getElementById('area_4').addEventListener('input', function() {
+        document.getElementById('preview-area-4').textContent = this.value || '-';
+    });
+
+    document.getElementById('stok').addEventListener('input', function() {
+        const value = this.value || '-';
+        document.getElementById('preview-stok').textContent = value;
+        
+        // Update preview with badge styling
+        if (value !== '-') {
+            const stockNum = parseInt(value);
+            if (stockNum > 0) {
+                document.getElementById('preview-stok').innerHTML = 
+                    `<span class="badge bg-success"><i class="fas fa-check me-1"></i>${value} tersedia</span>`;
+            } else {
+                document.getElementById('preview-stok').innerHTML = 
+                    `<span class="badge bg-danger"><i class="fas fa-times me-1"></i>Habis</span>`;
+            }
+        }
+    });
+
+    document.getElementById('harga').addEventListener('input', function() {
+        const value = this.value;
+        if (value) {
+            document.getElementById('preview-harga').innerHTML = 
+                `<span class="price">${formatHargaRupiah(value)}</span>`;
+        } else {
+            document.getElementById('preview-harga').textContent = '-';
+        }
+    });
+    </script>
+</body>
+</html>
